@@ -1,0 +1,9 @@
+@baseUrl = http://localhost:8080
+
+### Health check
+GET {{baseUrl}}/health
+Accept: application/json
+
+### Intervalos min/max de prêmios por produtor
+GET {{baseUrl}}/producers/award-intervals
+Accept: application/json

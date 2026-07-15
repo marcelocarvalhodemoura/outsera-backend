@@ -1,36 +1,58 @@
 # Golden Raspberry Awards API
 
-API RESTful para leitura da lista de indicados e vencedores da categoria **Pior Filme** do Golden Raspberry Awards (Razzie Awards), conforme a especificação da avaliação Outsera.
+API RESTful para leitura da lista de indicados e vencedores da categoria **Pior Filme** do Golden Raspberry Awards, conforme a avaliação Outsera.
+
+Arquitetura orientada a **DDD** e práticas de **Clean Code / Clean Architecture**.
 
 ## Stack
 
-- Java 21
-- Spring Boot 4
-- Spring Data JPA
-- H2 (banco embutido em memória)
-- Maven Wrapper
+- Node.js 20+ / TypeScript (strict)
+- Express (adapter HTTP)
+- SQLite em memória (`better-sqlite3`)
+- `node:test` + `tsx`
 
-## Pré-requisitos
+## Arquitetura (DDD + Clean Architecture)
 
-- JDK 21+
+```
+src/
+├── domain/            # Núcleo: entidades, VOs, domínio puro (sem frameworks)
+│   └── movie/
+├── application/       # Casos de uso + ports (interfaces)
+├── infrastructure/    # Adapters: SQLite, CSV, HTTP
+└── main/              # Composition Root + bootstrap
+```
+
+| Camada | Responsabilidade |
+|--------|------------------|
+| **Domain** | `Movie`, `ProducerName`, `AwardInterval`, `ProducerAwardIntervalCalculator` |
+| **Application** | `GetProducerAwardIntervalsUseCase`, `BootstrapMovieCatalogUseCase` |
+| **Infrastructure** | Persistência SQLite, leitura CSV, rotas Express |
+| **Main** | Wiring de dependências (`compositionRoot`) |
+
+Dependências apontam para dentro: domínio não conhece Express nem SQLite.
+
+## Testes de integração
+
+Conforme a especificação, apenas testes de integração são implementados. Eles sobem o contexto completo (CSV → SQLite em memória → HTTP) e validam a resposta contra o dataset da proposta:
+
+```bash
+npm test
+```
 
 ## Como executar
 
-Na pasta `backend`:
-
 ```bash
-./mvnw spring-boot:run
+npm install
+npm start
 ```
 
-A aplicação sobe em `http://localhost:8080` e, no startup, lê o CSV `src/main/resources/Movielist.csv` e popula o H2.
-
-### Endpoint
+API em `http://localhost:8080`.
 
 ```http
 GET /producers/award-intervals
 ```
 
-Retorna os produtores com o **menor** e o **maior** intervalo entre dois prêmios consecutivos:
+Resposta esperada (dataset da proposta):
 
 ```json
 {
@@ -53,42 +75,19 @@ Retorna os produtores com o **menor** e o **maior** intervalo entre dois prêmio
 }
 ```
 
-Quando houver empate no menor ou no maior intervalo, todos os produtores empatados são retornados nos respectivos arrays.
+## Scripts
 
-Console do H2 (opcional): `http://localhost:8080/h2-console`  
-- JDBC URL: `jdbc:h2:mem:razzies`  
-- User: `sa`  
-- Password: *(vazio)*
+| Comando | Descrição |
+|---------|-----------|
+| `npm start` | Sobe a API |
+| `npm run dev` | Reload automático |
+| `npm test` | Testes de integração |
+| `npm run typecheck` | Checagem de tipos |
+| `npm run build` | Compila para `dist/` |
 
-## Testes de integração
+## Configuração
 
-```bash
-./mvnw test
-```
-
-Os testes sobem o contexto Spring completo, carregam o CSV no H2 e validam a resposta do endpoint contra o dataset fornecido na proposta.
-
-## Estrutura
-
-```
-backend/
-├── src/main/java/com/outsera/awards/
-│   ├── config/          # Importação do CSV no startup
-│   ├── controller/      # Endpoints REST (Richardson nível 2)
-│   ├── domain/          # Entidade Movie
-│   ├── dto/             # Contratos de resposta
-│   ├── repository/      # Acesso a dados
-│   └── service/         # Cálculo de intervalos
-├── src/main/resources/
-│   ├── Movielist.csv
-│   └── application.properties
-└── src/test/java/       # Testes de integração
-```
-
-## Configuração do CSV
-
-Por padrão o arquivo é `classpath:Movielist.csv`. Para apontar outro arquivo:
-
-```properties
-app.csv.resource=file:/caminho/para/outro.csv
-```
+| Variável   | Padrão               | Descrição   |
+|------------|----------------------|-------------|
+| `PORT`     | `8080`               | Porta HTTP  |
+| `CSV_PATH` | `data/Movielist.csv` | Arquivo CSV |
