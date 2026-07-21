@@ -1,11 +1,11 @@
-import assert from 'node:assert/strict';
-import { createServer, type AddressInfo } from 'node:http';
-import path from 'node:path';
-import test from 'node:test';
-import { fileURLToPath } from 'node:url';
-import type { Express } from 'express';
+import assert from "node:assert/strict";
+import { createServer, type AddressInfo } from "node:http";
+import path from "node:path";
+import test from "node:test";
+import { fileURLToPath } from "node:url";
+import type { Express } from "express";
 
-import { buildApplication } from '../../src/main/compositionRoot.js';
+import { buildApplication } from "../../src/main/compositionRoot.js";
 
 /**
  * [Avaliação — Req. não funcional Item 4.2]
@@ -15,10 +15,10 @@ import { buildApplication } from '../../src/main/compositionRoot.js';
 
 const csvPath = path.join(
   path.dirname(fileURLToPath(import.meta.url)),
-  '..',
-  '..',
-  'data',
-  'Movielist.csv',
+  "..",
+  "..",
+  "data",
+  "Movielist.csv",
 );
 
 async function withServer(
@@ -28,7 +28,7 @@ async function withServer(
   const server = createServer(app);
 
   await new Promise<void>((resolve) => {
-    server.listen(0, '127.0.0.1', resolve);
+    server.listen(0, "127.0.0.1", resolve);
   });
 
   const address = server.address() as AddressInfo;
@@ -44,7 +44,7 @@ async function withServer(
 }
 
 // [Avaliação Item 2.1 + Item 4.3] CSV carregado na base em memória no bootstrap
-test('carrega o CSV no SQLite em memória no bootstrap', async () => {
+test("carrega o CSV no SQLite em memória no bootstrap", async () => {
   const { imported, movieRepository } = await buildApplication({ csvPath });
 
   assert.ok(imported > 0);
@@ -53,7 +53,7 @@ test('carrega o CSV no SQLite em memória no bootstrap', async () => {
 });
 
 // [Avaliação Item 3.1 + Item 4.2 + Item 5] Intervalos min/max de acordo com o dataset da proposta
-test('GET /producers/award-intervals reflete o dataset da proposta', async () => {
+test("GET /producers/award-intervals reflete o dataset da proposta", async () => {
   const { app } = await buildApplication({ csvPath });
 
   await withServer(app, async (baseUrl) => {
@@ -65,7 +65,7 @@ test('GET /producers/award-intervals reflete o dataset da proposta', async () =>
     assert.deepEqual(body, {
       min: [
         {
-          producer: 'Joel Silver',
+          producer: "Joel Silver",
           interval: 1,
           previousWin: 1990,
           followingWin: 1991,
@@ -73,7 +73,7 @@ test('GET /producers/award-intervals reflete o dataset da proposta', async () =>
       ],
       max: [
         {
-          producer: 'Matthew Vaughn',
+          producer: "Matthew Vaughn",
           interval: 13,
           previousWin: 2002,
           followingWin: 2015,

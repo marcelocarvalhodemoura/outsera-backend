@@ -13,10 +13,8 @@ import type { Movie } from './Movie.js';
  */
 export class ProducerAwardIntervalCalculator {
   calculate(movies: readonly Movie[]): AwardIntervalSummary {
-    const winningYearsByProducer = this.groupWinningYearsByProducer(movies);
-    const intervals = this.buildConsecutiveIntervals(winningYearsByProducer);
-    // Seleciona extremos min/max (empates incluídos em ambos os arrays)
-    return AwardIntervalSummary.fromIntervals(intervals);
+    const winsByProducer = this.groupWinningYearsByProducer(movies);
+    return this.buildSummary(winsByProducer);
   }
 
   /** Agrupa anos de vitória por produtor (filmes podem ter vários produtores). */
@@ -41,24 +39,72 @@ export class ProducerAwardIntervalCalculator {
   }
 
   /**
-   * [Avaliação Item 3.1] Intervalo = diferença entre prêmios consecutivos
-   * (anos ordenados; produtores com menos de 2 vitórias são ignorados).
+   * [Avaliação Item 3.1] Calcula intervalos consecutivos e extremos min/max
+   * numa única passagem sobre os produtores (sem materializar lista intermediária).
    */
-  private buildConsecutiveIntervals(
+  private buildSummary(
     winsByProducer: Map<string, Set<number>>,
-  ): AwardInterval[] {
-    const intervals: AwardInterval[] = [];
+  ): AwardIntervalSummary {
+    let minValue = Infinity;
+    let maxValue = -Infinity;
+    const minItems: AwardInterval[] = [];
+    const maxItems: AwardInterval[] = [];
 
     for (const [producer, yearsSet] of winsByProducer.entries()) {
       const years = [...yearsSet].sort((a, b) => a - b);
 
+      if (years.length < 2) {
+        continue;
+      }
+
       for (let index = 1; index < years.length; index += 1) {
-        intervals.push(
-          AwardInterval.create(producer, years[index - 1], years[index]),
+        const interval = AwardInterval.create(
+          producer,
+          years[index - 1],
+          years[index],
         );
+        ({ minValue, maxValue } = this.collectExtreme(
+          interval,
+          minValue,
+          maxValue,
+          minItems,
+          maxItems,
+        ));
       }
     }
 
-    return intervals;
+    if (minItems.length === 0) {
+      return AwardIntervalSummary.empty();
+    }
+
+    return AwardIntervalSummary.create(minItems, maxItems);
+  }
+
+  private collectExtreme(
+    interval: AwardInterval,
+    minValue: number,
+    maxValue: number,
+    minItems: AwardInterval[],
+    maxItems: AwardInterval[],
+  ): { minValue: number; maxValue: number } {
+    const value = interval.interval;
+
+    if (value < minValue) {
+      minValue = value;
+      minItems.length = 0;
+      minItems.push(interval);
+    } else if (value === minValue) {
+      minItems.push(interval);
+    }
+
+    if (value > maxValue) {
+      maxValue = value;
+      maxItems.length = 0;
+      maxItems.push(interval);
+    } else if (value === maxValue) {
+      maxItems.push(interval);
+    }
+
+    return { minValue, maxValue };
   }
 }

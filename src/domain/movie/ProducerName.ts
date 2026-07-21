@@ -24,12 +24,16 @@ export class ProducerName {
       return [];
     }
 
-    return raw
-      .replace(/\s+and\s+/gi, ',')
-      .split(',')
-      .map((part) => part.trim())
-      .filter(Boolean)
-      .map((name) => ProducerName.create(name));
+    const names: ProducerName[] = [];
+
+    for (const part of raw.replace(/\s+and\s+/gi, ',').split(',')) {
+      const trimmed = part.trim();
+      if (trimmed) {
+        names.push(ProducerName.create(trimmed));
+      }
+    }
+
+    return names;
   }
 
   equals(other: ProducerName): boolean {

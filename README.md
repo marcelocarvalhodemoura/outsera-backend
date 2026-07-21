@@ -22,12 +22,12 @@ src/
 └── main/              # Composition Root + bootstrap
 ```
 
-| Camada | Responsabilidade |
-|--------|------------------|
-| **Domain** | `Movie`, `ProducerName`, `AwardInterval`, `ProducerAwardIntervalCalculator` |
-| **Application** | `GetProducerAwardIntervalsUseCase`, `BootstrapMovieCatalogUseCase` |
-| **Infrastructure** | Persistência SQLite, leitura CSV, rotas Express |
-| **Main** | Wiring de dependências (`compositionRoot`) |
+| Camada             | Responsabilidade                                                            |
+| ------------------ | --------------------------------------------------------------------------- |
+| **Domain**         | `Movie`, `ProducerName`, `AwardInterval`, `ProducerAwardIntervalCalculator` |
+| **Application**    | `GetProducerAwardIntervalsUseCase`, `BootstrapMovieCatalogUseCase`          |
+| **Infrastructure** | Persistência SQLite, leitura CSV, rotas Express                             |
+| **Main**           | Wiring de dependências (`compositionRoot`)                                  |
 
 Dependências apontam para dentro: domínio não conhece Express nem SQLite.
 
@@ -77,17 +77,17 @@ Resposta esperada (dataset da proposta):
 
 ## Scripts
 
-| Comando | Descrição |
-|---------|-----------|
-| `npm start` | Sobe a API |
-| `npm run dev` | Reload automático |
-| `npm test` | Testes de integração |
-| `npm run typecheck` | Checagem de tipos |
-| `npm run build` | Compila para `dist/` |
+| Comando             | Descrição            |
+| ------------------- | -------------------- |
+| `npm start`         | Sobe a API           |
+| `npm run dev`       | Reload automático    |
+| `npm test`          | Testes de integração |
+| `npm run typecheck` | Checagem de tipos    |
+| `npm run build`     | Compila para `dist/` |
 
 ## Configuração
 
 | Variável   | Padrão               | Descrição   |
-|------------|----------------------|-------------|
+| ---------- | -------------------- | ----------- |
 | `PORT`     | `8080`               | Porta HTTP  |
 | `CSV_PATH` | `data/Movielist.csv` | Arquivo CSV |

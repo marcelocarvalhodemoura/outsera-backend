@@ -1,4 +1,4 @@
-import { Movie } from '../../domain/movie/Movie.js';
+import type { Movie } from '../../domain/movie/Movie.js';
 import type { MovieRepository } from '../../domain/movie/MovieRepository.js';
 import type { SqliteDatabase } from './createInMemorySqlite.js';
 
@@ -7,8 +7,11 @@ import type { SqliteDatabase } from './createInMemorySqlite.js';
  *
  * [Avaliação — Item 2.1 + Item 4.3]
  * Persistência dos filmes lidos do CSV na base embarcada em memória.
+ * Mantém vencedores em cache após o bootstrap para evitar re-leitura e re-parse.
  */
 export class SqliteMovieRepository implements MovieRepository {
+  private cachedWinners: readonly Movie[] = [];
+
   constructor(private readonly db: SqliteDatabase) {}
 
   /** [Avaliação Item 2.1] Substitui todo o catálogo após a leitura do CSV. */
@@ -18,6 +21,8 @@ export class SqliteMovieRepository implements MovieRepository {
       VALUES (@year, @title, @studios, @producers, @winner)
     `);
 
+    const winners: Movie[] = [];
+
     const replace = this.db.transaction((items: readonly Movie[]) => {
       this.db.exec('DELETE FROM movies');
 
@@ -26,39 +31,22 @@ export class SqliteMovieRepository implements MovieRepository {
           year: movie.year,
           title: movie.title,
           studios: movie.studios,
-          producers: movie.producers.map((producer) => producer.value).join(', '),
+          producers: movie.producersRaw,
           winner: movie.winner ? 1 : 0,
         });
+
+        if (movie.winner) {
+          winners.push(movie);
+        }
       }
     });
 
     replace(movies);
+    this.cachedWinners = winners;
   }
 
   async findWinners(): Promise<readonly Movie[]> {
-    const rows = this.db
-      .prepare(
-        `SELECT year, title, studios, producers, winner
-         FROM movies
-         WHERE winner = 1`,
-      )
-      .all() as Array<{
-      year: number;
-      title: string;
-      studios: string;
-      producers: string;
-      winner: number;
-    }>;
-
-    return rows.map((row) =>
-      Movie.create({
-        year: row.year,
-        title: row.title,
-        studios: row.studios,
-        producers: row.producers,
-        winner: row.winner === 1,
-      }),
-    );
+    return this.cachedWinners;
   }
 
   async count(): Promise<number> {

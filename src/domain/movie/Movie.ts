@@ -13,6 +13,8 @@ export class Movie {
     readonly title: string,
     readonly studios: string,
     readonly producers: readonly ProducerName[],
+    /** Texto original do CSV — evita re-serialização na persistência. */
+    readonly producersRaw: string,
     readonly winner: boolean,
   ) {}
 
@@ -37,6 +39,7 @@ export class Movie {
       title,
       input.studios.trim(),
       ProducerName.parseList(input.producers),
+      input.producers.trim(),
       input.winner,
     );
   }

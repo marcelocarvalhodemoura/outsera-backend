@@ -19,25 +19,30 @@ export class AwardIntervalSummary {
     return new AwardIntervalSummary([], []);
   }
 
-  static fromIntervals(intervals: readonly AwardInterval[]): AwardIntervalSummary {
-    if (intervals.length === 0) {
-      return AwardIntervalSummary.empty();
-    }
-
-    const minValue = Math.min(...intervals.map((item) => item.interval));
-    const maxValue = Math.max(...intervals.map((item) => item.interval));
-
-    return new AwardIntervalSummary(
-      intervals.filter((item) => item.interval === minValue),
-      intervals.filter((item) => item.interval === maxValue),
-    );
+  static create(
+    min: readonly AwardInterval[],
+    max: readonly AwardInterval[],
+  ): AwardIntervalSummary {
+    return new AwardIntervalSummary(min, max);
   }
 
   /** Serializa no formato da especificação (Item 5). */
   toJSON() {
     return {
-      min: this.min.map((item) => item.toJSON()),
-      max: this.max.map((item) => item.toJSON()),
+      min: this.serializeIntervals(this.min),
+      max: this.serializeIntervals(this.max),
     };
+  }
+
+  private serializeIntervals(items: readonly AwardInterval[]) {
+    const serialized = new Array<{ producer: string; interval: number; previousWin: number; followingWin: number }>(
+      items.length,
+    );
+
+    for (let index = 0; index < items.length; index += 1) {
+      serialized[index] = items[index].toJSON();
+    }
+
+    return serialized;
   }
 }
